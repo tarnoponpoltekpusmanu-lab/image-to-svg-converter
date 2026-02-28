@@ -1,0 +1,25 @@
+{
+    "id": "image-to-svg-converter",
+    "name": "Vector Forge",
+    "ver": "2.0.0",
+    "description": "Convert raster images into high-quality scalable vector graphics (SVG) with built-in smoothing and noise reduction.",
+    "author": "Flowork Neural Division",
+    "tier": "free",
+    "type": "apps",
+    "entry_point": "logic.js",
+    "icon_file": "icon.svg",
+    "default_width": 12,
+    "default_height": 9,
+    "slug": "image-to-svg-converter",
+    "capabilities": [
+        "api_access",
+        "clipboard_write"
+    ],
+    "tags": [
+        "design",
+        "vector",
+        "svg",
+        "converter",
+        "image"
+    ]
+}
