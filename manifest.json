@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "SVG Image Converter V6",
+  "version": "2.0.0",
+  "description": "Convert raster images into high-quality scalable vector graphics (SVG) with built-in smoothing and noise reduction.",
+  "author": "Flowork Neural Division",
+  "action": {
+    "default_popup": "index.html",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "assets/icon16.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "notifications",
+    "clipboardWrite",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://floworkos.com/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

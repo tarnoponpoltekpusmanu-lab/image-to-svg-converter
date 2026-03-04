@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SVG Image Converter Workspace</title>
+  <style>
+    /* VARIABLES (DARK MODE DEFAULT) */
+    :root {
+      --bg-core: #1e1e23;
+      --bg-panel: rgba(255, 255, 255, 0.05);
+      --text-main: #ffffff;
+      --brand-green: #3DDC84;
+      --brand-dark: #1E1B4B;
+      --accent-yellow: #FEE440;
+      --accent-pink: #FF006E;
+      --accent-cyan: #00BBF9;
+      --border-color: rgba(255,255,255,0.1);
+      --input-bg: rgba(0,0,0,0.5);
+    }
+
+    /* VARIABLES (LIGHT MODE OVERRIDE) */
+    html[data-theme="light"] {
+      --bg-core: #f0f4f8;
+      --bg-panel: #ffffff;
+      --text-main: #1E1B4B;
+      --border-color: rgba(0,0,0,0.15);
+      --input-bg: #e2e8f0;
+    }
+
+    body {
+      background-color: var(--bg-core);
+      color: var(--text-main);
+      font-family: 'Inter', 'Fredoka', sans-serif;
+      margin: 0;
+      overflow-x: hidden;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* V6 Rule 1: Hukum Dimensi Branching */
+    html.env-ext body {
+      width: 780px; min-width: 780px;
+      height: 630px; min-height: 630px;
+      padding: 20px; box-sizing: border-box; overflow: hidden;
+    }
+
+    html.env-web body {
+      width: 100%; height: 100vh;
+      padding: 20px 20px 200px 20px !important; /* SAFE AREA 200PX */
+      box-sizing: border-box; overflow-y: auto;
+    }
+
+    /* ADS CONTAINER 728x90 (HUKUM 5) - RESPONSIVE FIX */
+    #flowork-ad-container {
+      width: 100%; max-width: 728px; aspect-ratio: 728 / 90; height: auto;
+      margin: 40px auto 20px auto;
+      border-radius: 1.5rem; border: 3px solid var(--border-color); overflow: hidden;
+      background: var(--bg-panel); display: flex; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      flex-shrink: 0; z-index: 50;
+    }
+    #flowork-ad-container img { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+    #flowork-ad-container::after { content: 'SPONSORED'; position: absolute; bottom: 2px; right: 10px; font-size: 8px; opacity: 0.3; font-weight: 900; background: rgba(0,0,0,0.5); padding: 2px 5px; border-radius: 4px; color: white;}
+
+    /* CARNIVAL FLOATING DOCK (HUKUM 7) */
+    .v6-mobile-dock {
+      position: fixed; bottom: 80px !important;
+      left: 50%; transform: translateX(-50%);
+      background: rgba(255,255,255,0.1); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--border-color); border-radius: 2.5rem; padding: 12px 25px;
+      display: flex; gap: 20px; z-index: 2000; box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .dock-item {
+      width: 55px; height: 55px; border-radius: 1.2rem; border: none; background: var(--bg-panel);
+      color: var(--text-main); font-size: 24px; cursor: pointer; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .dock-item:active { transform: scale(0.85) translateY(10px); background: var(--accent-cyan); color: var(--brand-dark); }
+    .dock-item.active { background: var(--accent-cyan); color: var(--brand-dark); box-shadow: 0 0 20px var(--accent-cyan); }
+
+
+    /* Top Utility Bar (Theme & Lang) */
+    .sys-util-bar {
+      position: absolute; top: 15px; left: 15px; z-index: 100;
+      display: flex; gap: 10px;
+    }
+    .btn-mini {
+      background: var(--bg-panel); color: var(--text-main); border: 2px solid var(--border-color);
+      border-radius: 10px; padding: 5px 10px; font-size: 10px; font-weight: 900;
+      cursor: pointer; box-shadow: 0 3px 0 var(--border-color); transition: 0.2s;
+    }
+    .btn-mini:active { transform: translateY(3px); box-shadow: none; }
+
+    /* Gummy Panel / Carnival Styles */
+    .gummy-board {
+      background: var(--bg-panel); border: 3px solid var(--border-color);
+      border-radius: 2rem; padding: 30px; box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Upload Zone */
+    .upload-zone {
+      background: var(--input-bg); border: 4px dashed var(--accent-cyan);
+      border-radius: 2rem; padding: 50px 20px; text-align: center; cursor: pointer;
+      position: relative; transition: all 0.2s; display: flex; flex-direction: column; align-items: center;
+    }
+    .upload-zone.dragover { background: var(--brand-green); border-color: var(--brand-dark); color: var(--brand-dark); transform: scale(1.02); }
+    .upload-zone:active { transform: scale(0.96); }
+    .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; z-index: 5; width: 100%; height: 100%; }
+
+    /* Forms */
+    .input-carved {
+      background: var(--input-bg); border: 3px solid var(--border-color);
+      color: var(--text-main); padding: 15px 20px; border-radius: 15px;
+      width: 100%; box-sizing: border-box; outline: none; transition: 0.3s; font-weight: bold;
+    }
+    .input-carved:focus { border-color: var(--accent-yellow); }
+
+    /* Buttons (Bouncy) */
+    .btn-carnival {
+      background: var(--bg-panel); color: var(--text-main); padding: 12px 20px;
+      border-radius: 15px; border: 3px solid var(--brand-dark); font-weight: 900;
+      cursor: pointer; transition: all 0.2s; box-shadow: 0 5px 0 var(--brand-dark); text-transform: uppercase; font-size: 12px;
+    }
+    .btn-carnival:active { transform: translateY(5px); box-shadow: 0 0 0 var(--brand-dark); }
+    .btn-cyan { background: var(--accent-cyan); color: var(--brand-dark); }
+    .btn-green { background: var(--brand-green); color: var(--brand-dark); }
+    .btn-pink { background: var(--accent-pink); color: white; border-color: white; box-shadow: 0 5px 0 white;}
+    .btn-pink:active { box-shadow: 0 0 0 white; }
+    .btn-yellow { background: var(--accent-yellow); color: var(--brand-dark); }
+
+    /* Canvas Area */
+    .full-canvas-view {
+      position: relative; height: calc(100% - 150px); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; margin-top: 15px;
+      background-image: radial-gradient(var(--border-color) 2px, transparent 2px);
+      background-size: 20px 20px; border-radius: 2rem; border: 3px solid var(--border-color); overflow: hidden;
+    }
+
+    #zoom-container {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      transform-origin: center; transition: transform 0.1s;
+      /* [DEPRECATED V5] padding-bottom: 160px; (Dikurangi karena Action Dock dipindah keluar) */
+      padding-bottom: 80px; box-sizing: border-box;
+    }
+
+    #canvas-img, #vector-container svg { max-width: 90%; max-height: 80%; object-fit: contain; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5)); pointer-events: none; }
+
+    /* V6 Action Dock (App Internal) - FIXED POSITIONING REPLACEMENT */
+    /* [DEPRECATED V5]
+    .v6-action-dock {
+      position: absolute; left: 50%; transform: translateX(-50%); ...
+    }
+    html.env-ext .v6-action-dock { bottom: 20px; }
+    html.env-web .v6-action-dock { bottom: 160px; }
+    */
+    .v6-action-dock {
+      position: fixed; /* Ditarik keluar dari Canvas biar presisi di Safe Area */
+      bottom: 80px !important; /* Pas banget sejajar dengan hilangnya Carnival Dock */
+      left: 50%; transform: translateX(-50%);
+      background: var(--bg-core); border: 3px solid var(--border-color); border-radius: 2.5rem;
+      padding: 10px 15px; display: flex; gap: 10px; box-shadow: 0 15px 30px rgba(0,0,0,0.5); z-index: 2000;
+      transition: background-color 0.3s;
+      flex-wrap: wrap; justify-content: center; width: max-content; max-width: 95%; box-sizing: border-box;
+    }
+
+    .hidden { display: none !important; opacity: 0; pointer-events: none; }
+
+    /* Thumbnails */
+    .thumbnail-strip { display: flex; gap: 10px; max-width: 90%; overflow-x: auto; padding: 10px; scrollbar-width: none; }
+    .thumb-item { width: 50px; height: 50px; border-radius: 0.8rem; border: 3px solid var(--border-color); background-size: cover; background-position: center; cursor: pointer; opacity: 0.5; transition: 0.2s; position: relative;}
+    .thumb-item.active { border-color: var(--brand-green); opacity: 1; transform: scale(1.1); z-index: 10;}
+    .thumb-badge { position: absolute; top: -5px; right: -5px; background: var(--brand-green); color: black; font-size: 10px; font-weight: 900; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid black;}
+
+    @media (max-width: 768px) {
+      #flowork-ad-container { margin: 60px auto 10px auto; width: calc(100% - 30px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sys-util-bar">
+    <button id="btn-lang" class="btn-mini" data-i18n="btnLang">--</button>
+    <button id="btn-theme" class="btn-mini" data-i18n="btnTheme">--</button>
+  </div>
+
+  <div id="flowork-ad-container" class="hidden"></div>
+
+  <div id="view-app-empty" class="gummy-board" style="margin-top: 5vh;">
+    <h2 style="text-align: center; color: var(--accent-cyan); margin-top: 0;">🖼️ <span data-i18n="canvasTitle">UNGGAH GAMBAR</span></h2>
+    <div class="upload-zone" id="main-drop-zone">
+      <input type="file" id="file-input-main" accept="image/*" multiple>
+      <div style="font-size: 50px; margin-bottom: 15px; pointer-events: none;">👇</div>
+      <span style="font-weight: 900; pointer-events: none;" data-i18n="uploadHint">Tap / Drop Images Here<br>(Bisa Select Banyak Gambar Sekaligus)</span>
+    </div>
+  </div>
+
+  <div id="view-app-canvas" class="full-canvas-view hidden">
+    <div style="position: absolute; top: 15px; right: 15px; z-index: 50;">
+      <button class="btn-carnival btn-cyan" style="position: relative;">
+        🔄 <span data-i18n="changeHint">TAMBAH GAMBAR LAGI</span>
+        <input type="file" id="file-input-change" accept="image/*" multiple style="position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;">
+      </button>
+    </div>
+
+    <div id="zoom-container">
+      <img id="canvas-img" src="" alt="Raw" class="hidden">
+      <div id="vector-container" class="hidden" style="width: 100%; height: 100%; display: flex; justify-content: center; align-items: center;"></div>
+    </div>
+
+    <div style="position: absolute; bottom: 15px; display: flex; flex-direction: column; align-items: center; width: 100%; z-index: 60;">
+      <div class="thumbnail-strip" id="thumbnail-strip"></div>
+      <div style="display: flex; align-items: center; gap: 15px; margin-top: 5px; background: rgba(0,0,0,0.5); padding: 5px 15px; border-radius: 20px;">
+        <button id="btn-prev" class="btn-carnival" style="padding: 5px 15px;">❮</button>
+        <span id="gallery-counter" style="font-weight: 900; font-size: 14px; color: white;">0 / 0</span>
+        <button id="btn-next" class="btn-carnival" style="padding: 5px 15px;">❯</button>
+      </div>
+    </div>
+
+    <div class="v6-action-dock" id="v6-action-dock">
+      <button id="act-clear" class="btn-carnival btn-pink">🗑️ <span data-i18n="actionClear">RESET ALL</span></button>
+      <button id="act-settings" class="btn-carnival">⚙️ <span data-i18n="actionSettings">PENGATURAN</span></button>
+
+      <button id="act-process-single" class="btn-carnival btn-yellow hidden">⚡ <span data-i18n="actionProcessSingle">CONVERT INI</span></button>
+      <button id="act-process-all" class="btn-carnival btn-green hidden">🚀 <span data-i18n="actionProcess">CONVERT ALL</span></button>
+
+      <button id="act-view-orig" class="btn-carnival hidden">👁️ <span data-i18n="actionViewOrig">LIHAT ORIG</span></button>
+      <button id="act-view-vect" class="btn-carnival btn-yellow hidden">✨ <span data-i18n="actionViewVect">LIHAT VEKTOR</span></button>
+
+      <button id="act-copy" class="btn-carnival btn-green hidden">📋 <span data-i18n="actionCopy">SALIN SVG (AKTIF)</span></button>
+      <button id="act-save" class="btn-carnival btn-cyan hidden">💾 <span data-i18n="actionSave">UNDUH (AKTIF)</span></button>
+    </div>
+  </div>
+
+  <div id="view-form" class="gummy-board hidden" style="border-color: var(--accent-yellow); margin-top: 5vh; max-width: 400px; margin-left: auto; margin-right: auto;">
+    <h2 style="color: var(--accent-yellow); margin-top: 0;">⚙️ <span data-i18n="settingsTitle">TUNING VEKTOR</span></h2>
+
+    <div style="margin-bottom: 20px;">
+      <label style="display: flex; justify-content: space-between; font-weight: 900; margin-bottom: 10px;">
+        <span data-i18n="optColors">Jumlah Warna</span> <span id="val-colors" style="color: var(--brand-green);">48</span>
+      </label>
+      <input type="range" id="opt-colors" min="2" max="64" value="48" step="2" class="input-carved">
+    </div>
+    <div style="margin-bottom: 20px;">
+      <label style="display: flex; justify-content: space-between; font-weight: 900; margin-bottom: 10px;">
+        <span data-i18n="optBlur">Blur (Smooth)</span> <span id="val-blur" style="color: var(--brand-green);">1</span>
+      </label>
+      <input type="range" id="opt-blur" min="0" max="4" value="1" step="1" class="input-carved">
+    </div>
+    <div style="margin-bottom: 20px;">
+      <label style="display: flex; justify-content: space-between; font-weight: 900; margin-bottom: 10px;">
+        <span data-i18n="optSpeckle">Clean Noise</span> <span id="val-speckle" style="color: var(--brand-green);">2</span>
+      </label>
+      <input type="range" id="opt-speckle" min="1" max="10" value="2" step="1" class="input-carved">
+    </div>
+
+    <div style="display: flex; gap: 10px; margin-top: 30px; justify-content: space-between;">
+      <button id="act-cancel" class="btn-carnival btn-pink">✖️ <span data-i18n="actionCancel">TUTUP</span></button>
+      <button id="act-apply" class="btn-carnival btn-cyan">💾 <span data-i18n="btnApply">TERAPKAN</span></button>
+    </div>
+  </div>
+
+  <nav class="v6-mobile-dock" id="v6-main-dock">
+    <button class="dock-item active" id="nav-home" data-i18n="navHome" title="Home">🏠</button>
+    <button class="dock-item" id="nav-settings" data-i18n="navSettings" title="Settings">⚙️</button>
+  </nav>
+
+  <script src="imagetracer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

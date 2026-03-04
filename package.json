@@ -1,0 +1,8 @@
+{
+  "name": "image-to-svg-converter",
+  "private": true,
+  "dependencies": {
+    "imagetracerjs": "^1.2.6",
+    "sweetalert2": "^11.10.8"
+  }
+}
